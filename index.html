@@ -19,13 +19,12 @@
             color: var(--font-color);
             margin: 0;
             padding: 20px;
-            display: flex;
-            justify-content: center;
         }
-        .container {
+        .main-view {
             width: 100%;
             max-width: 480px;
             min-width: 240px;
+            margin: 0 auto;
         }
         header {
             text-align: center;
@@ -54,9 +53,7 @@
             cursor: pointer;
             font-size: 1em;
         }
-        button:hover {
-            opacity: 0.9;
-        }
+        button:hover { opacity: 0.9; }
         #linksList {
             list-style-type: none;
             padding: 0;
@@ -71,210 +68,190 @@
             display: flex;
             align-items: center;
             gap: 15px;
+            flex-wrap: nowrap;
         }
         .link-info {
             flex-grow: 1;
-            overflow: hidden; /* Important for truncation */
-        }
-        .link-info a {
-            text-decoration: none;
-            color: inherit;
+            overflow: hidden; 
         }
         .link-description {
             font-weight: bold;
             font-size: 1.1em;
             cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .link-url {
             font-size: 0.9em;
             color: var(--icon-color);
             white-space: nowrap;
             overflow: hidden;
-            text-overflow: ellipsis; /* This adds the "..." */
+            text-overflow: ellipsis;
             cursor: pointer;
         }
         .link-actions {
             display: flex;
             gap: 15px;
+            flex-shrink: 0;
         }
         .link-actions span {
             cursor: pointer;
             font-size: 1.2em;
             color: var(--icon-color);
         }
-        .link-actions span:hover {
-            color: var(--font-color);
-        }
-        .add-btn-container {
-            text-align: center;
-            margin-top: 20px;
-        }
+        .link-actions span:hover { color: var(--font-color); }
+        .add-btn-container { text-align: center; margin-top: 20px; }
     </style>
 </head>
 <body>
-
-    <div class="container">
+    <div id="mainView" class="main-view">
         <header>Launch Pad 🚀</header>
-
         <div class="search-section">
             <input type="text" id="searchInput" placeholder="Search DuckDuckGo...">
             <button id="searchBtn">Search</button>
         </div>
-
-        <ul id="linksList">
-            </ul>
-        
+        <ul id="linksList"></ul>
         <div class="add-btn-container">
             <button id="addBtn">+ Add</button>
         </div>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const searchInput = document.getElementById('searchInput');
-            const searchBtn = document.getElementById('searchBtn');
-            const linksList = document.getElementById('linksList');
-            const addBtn = document.getElementById('addBtn');
+    document.addEventListener('DOMContentLoaded', () => {
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const linksList = document.getElementById('linksList');
+        const addBtn = document.getElementById('addBtn');
 
-            // Load links from localStorage or use a default
-            let links = JSON.parse(localStorage.getItem('launchPadLinks')) || [
-                { description: 'Youtube', url: 'https://m.youtube.com' }
-            ];
+        let links = JSON.parse(localStorage.getItem('launchPadLinks')) || [
+            { description: 'Youtube', url: 'https://m.youtube.com' },
+            { description: 'Copilot', url: 'https://copilot.microsoft.com/' },
+            { description: 'Radio.net', url: 'https://www.radio.net/' }
+        ];
 
-            // --- Main Function to Render Links ---
-            function renderLinks() {
-                linksList.innerHTML = ''; // Clear the list before re-rendering
-                if (links.length === 0) {
-                     linksList.innerHTML = '<p style="text-align:center; color: #6c757d;">No links saved. Click "+ Add" to start.</p>';
-                }
-                
-                links.forEach((link, index) => {
-                    const li = document.createElement('li');
-                    li.className = 'link-item';
-                    li.dataset.index = index;
-
-                    li.innerHTML = `
-                        <div class="link-info">
-                            <div class="link-description">${link.description}</div>
-                            <div class="link-url">${link.url}</div>
-                        </div>
-                        <div class="link-actions">
-                            <span class="launch-btn" title="Launch">🚀</span>
-                            <span class="edit-btn" title="Edit">✏️</span>
-                            <span class="delete-btn" title="Delete">🗑️</span>
-                        </div>
-                    `;
-                    linksList.appendChild(li);
-                });
-                saveLinks();
+        function renderLinks() {
+            linksList.innerHTML = '';
+            if (links.length === 0) {
+                 linksList.innerHTML = '<p style="text-align:center; color: #6c757d;">No links saved. Click "+ Add" to start.</p>';
             }
-            
-            // --- Save links to Local Storage ---
-            function saveLinks() {
-                localStorage.setItem('launchPadLinks', JSON.stringify(links));
-            }
-
-            // --- Handle Clicks on Link Items ---
-            linksList.addEventListener('click', (e) => {
-                const target = e.target;
-                const li = target.closest('.link-item');
-                if (!li) return;
-                
-                const index = parseInt(li.dataset.index);
-                const url = links[index].url;
-
-                // Launch Link
-                if (target.classList.contains('launch-btn') || target.closest('.link-info')) {
-                    window.open(url, '_blank');
-                }
-                
-                // Delete Link
-                else if (target.classList.contains('delete-btn')) {
-                    if (confirm(`Are you sure you want to delete "${links[index].description}"?`)) {
-                        links.splice(index, 1);
-                        renderLinks();
-                    }
-                }
-                
-                // Edit Link
-                else if (target.classList.contains('edit-btn')) {
-                    editLink(li, index);
-                }
-            });
-            
-            // --- Edit Link Functionality ---
-            function editLink(li, index) {
-                const link = links[index];
-                li.innerHTML = `
-                    <div class="link-info">
-                        <input type="text" class="edit-description" value="${link.description}" placeholder="Description">
-                        <input type="text" class="edit-url" value="${link.url}" placeholder="URL">
-                    </div>
-                    <div class="link-actions">
-                        <button class="save-btn">Save</button>
-                    </div>
-                `;
-                
-                li.querySelector('.save-btn').addEventListener('click', () => {
-                    const newDescription = li.querySelector('.edit-description').value.trim();
-                    const newUrl = li.querySelector('.edit-url').value.trim();
-                    
-                    if (newDescription && newUrl) {
-                        links[index] = { description: newDescription, url: newUrl };
-                        renderLinks();
-                    } else {
-                        alert('Description and URL cannot be empty.');
-                    }
-                });
-            }
-
-            // --- Add New Link Functionality ---
-            addBtn.addEventListener('click', () => {
+            links.forEach((link, index) => {
                 const li = document.createElement('li');
                 li.className = 'link-item';
+                li.dataset.index = index;
                 li.innerHTML = `
                     <div class="link-info">
-                        <input type="text" class="new-description" placeholder="Description (e.g., Google News)">
-                        <input type="text" class="new-url" placeholder="URL (e.g., https://news.google.com)">
+                        <div class="link-description">${link.description}</div>
+                        <div class="link-url">${link.url}</div>
                     </div>
                     <div class="link-actions">
-                        <button class="save-new-btn">Add</button>
+                        <span class="launch-btn" title="Launch">🚀</span>
+                        <span class="edit-btn" title="Edit">✏️</span>
+                        <span class="delete-btn" title="Delete">🗑️</span>
                     </div>
                 `;
                 linksList.appendChild(li);
-                
-                li.querySelector('.save-new-btn').addEventListener('click', () => {
-                    const description = li.querySelector('.new-description').value.trim();
-                    const url = li.querySelector('.new-url').value.trim();
-                    
-                    if(description && url) {
-                        links.push({ description, url });
-                        renderLinks();
-                    } else {
-                        alert('Please fill in both fields.');
-                    }
-                });
             });
+            saveLinks();
+        }
+        
+        function saveLinks() {
+            localStorage.setItem('launchPadLinks', JSON.stringify(links));
+        }
 
-            // --- Search Functionality ---
-            function performSearch() {
-                const query = searchInput.value.trim();
-                if (query) {
-                    const searchUrl = `https://duckduckgo.com/?q=${encodeURIComponent(query)}`;
-                    window.open(searchUrl, '_blank');
-                    searchInput.value = '';
+        linksList.addEventListener('click', (e) => {
+            const target = e.target;
+            const li = target.closest('.link-item');
+            if (!li) return;
+            
+            const index = parseInt(li.dataset.index);
+
+            // *** NEW LAUNCH BEHAVIOR ***
+            if (target.classList.contains('launch-btn') || target.closest('.link-info')) {
+                const url = links[index].url;
+                const description = links[index].description;
+                // Navigate to the launch page with parameters
+                window.location.href = `launch.html?url=${encodeURIComponent(url)}&desc=${encodeURIComponent(description)}`;
+            }
+            
+            else if (target.classList.contains('delete-btn')) {
+                if (confirm(`Are you sure you want to delete "${links[index].description}"?`)) {
+                    links.splice(index, 1);
+                    renderLinks();
                 }
             }
-            searchBtn.addEventListener('click', performSearch);
-            searchInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    performSearch();
+            
+            else if (target.classList.contains('edit-btn')) {
+                editLink(li, index);
+            }
+        });
+        
+        function editLink(li, index) {
+            const link = links[index];
+            li.innerHTML = `
+                <div class="link-info">
+                    <input type="text" class="edit-description" value="${link.description}" placeholder="Description">
+                    <input type="text" class="edit-url" value="${link.url}" placeholder="URL" style="margin-top: 5px; width: 95%;">
+                </div>
+                <div class="link-actions">
+                    <button class="save-btn">Save</button>
+                </div>
+            `;
+            li.querySelector('.save-btn').addEventListener('click', () => {
+                const newDescription = li.querySelector('.edit-description').value.trim();
+                const newUrl = li.querySelector('.edit-url').value.trim();
+                if (newDescription && newUrl) {
+                    links[index] = { description: newDescription, url: newUrl };
+                    renderLinks();
+                } else {
+                    alert('Description and URL cannot be empty.');
                 }
             });
+        }
 
-            // Initial render
-            renderLinks();
+        addBtn.addEventListener('click', () => {
+            const li = document.createElement('li');
+            li.className = 'link-item';
+            li.innerHTML = `
+                <div class="link-info">
+                    <input type="text" class="new-description" placeholder="Description">
+                    <input type="text" class="new-url" placeholder="URL" style="margin-top: 5px; width: 95%;">
+                </div>
+                <div class="link-actions">
+                    <button class="save-new-btn">Add</button>
+                </div>
+            `;
+            linksList.appendChild(li);
+            li.querySelector('.save-new-btn').addEventListener('click', () => {
+                const description = li.querySelector('.new-description').value.trim();
+                const url = li.querySelector('.new-url').value.trim();
+                if(description && url) {
+                    links.push({ description, url });
+                    renderLinks();
+                } else {
+                    alert('Please fill in both fields.');
+                }
+            });
         });
+
+        function performSearch() {
+            const query = searchInput.value.trim();
+            if (query) {
+                const searchUrl = `https://duckduckgo.com/?q=${encodeURIComponent(query)}`;
+                // Use the launch page for search results too
+                window.location.href = `launch.html?url=${encodeURIComponent(searchUrl)}&desc=Search: ${query}`;
+                searchInput.value = '';
+            }
+        }
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        renderLinks();
+    });
     </script>
 </body>
 </html>
